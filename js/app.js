@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DCPC Studio Portfolio — Interactive Application Logic
+   DCPC Studio Portfolio — Real Screenshot Galleries, Scroll Flow & Playful UI
    ========================================================================== */
 
 (function () {
@@ -8,327 +8,155 @@
   const data = window.DCPC_DATA;
   if (!data) return;
 
-  const toFaDigits = (value) =>
-    String(value).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const formatToman = (num) =>
-    toFaDigits(Number(num).toLocaleString("en-US")) + " تومان";
-
-  const setAura = (auraColor) => {
-    document.documentElement.style.setProperty(
-      "--active-aura",
-      auraColor || "rgba(166, 43, 69, 0.22)"
-    );
-  };
-
-  /* ---------- 1. Hero Live Directory Strip ---------- */
-  function renderHeroDirectory() {
-    const container = document.getElementById("hero-live-pills");
-    if (!container) return;
-
-    const allFive = [data.flagship, ...data.projects];
-    container.innerHTML = allFive
-      .map((item, idx) => {
-        const badge = idx === 0 ? "پروژه شاخص" : item.categoryLabel;
-        return `
-          <a class="live-pill" href="${item.url}" target="_blank" rel="noopener noreferrer" data-aura="${item.palette.aura}">
-            <div class="live-pill__info">
-              <span class="live-dot" aria-hidden="true"></span>
-              <div style="min-width:0">
-                <div class="live-pill__title">${item.title}</div>
-                <div class="live-pill__domain mono">${item.domainDisplay}</div>
-              </div>
-            </div>
-            <span class="live-pill__tag">${badge} ↗</span>
-          </a>
-        `;
-      })
+  /* ---------- 1. Flagship Nobel Kids Real Screenshot Stage ---------- */
+  function initFlagshipStage() {
+    const nk = data.flagship;
+    document.getElementById("nk-badge").textContent = nk.badge;
+    document.getElementById("nk-title").textContent = nk.title;
+    document.getElementById("nk-english").textContent = nk.englishName;
+    document.getElementById("nk-oneliner").textContent = nk.oneLiner;
+    document.getElementById("nk-live-link").href = nk.url;
+    document.getElementById("nk-tags").innerHTML = nk.tags
+      .map((t) => `<span class="tag-pill">${t}</span>`)
       .join("");
 
-    container.querySelectorAll(".live-pill").forEach((el) => {
-      el.addEventListener("mouseenter", () => setAura(el.dataset.aura));
-      el.addEventListener("focus", () => setAura(el.dataset.aura));
-    });
-  }
+    const mainImg = document.getElementById("nk-main-img");
+    const thumbsEl = document.getElementById("nk-thumbs");
+    const stageWrap = document.getElementById("flagship-stage-wrap");
+    let activeIdx = 0;
+    let isPaused = false;
 
-  /* ---------- 2. Flagship Nobel Kids Content & Simulator ---------- */
-  function initNobelKidsShowcase() {
-    const nk = data.flagship;
-    const highlightsEl = document.getElementById("nk-highlights");
-    const stackEl = document.getElementById("nk-stack");
-    const swatchesEl = document.getElementById("nk-swatches");
+    const selectScreen = (idx) => {
+      activeIdx = idx % nk.screens.length;
+      const s = nk.screens[activeIdx];
+      mainImg.style.opacity = "0.4";
+      window.setTimeout(() => {
+        mainImg.src = s.src;
+        mainImg.alt = s.alt;
+        mainImg.style.opacity = "1";
+      }, 120);
 
-    if (highlightsEl) {
-      highlightsEl.innerHTML = nk.highlights.map((h) => `<li>${h}</li>`).join("");
-    }
-    if (stackEl) {
-      stackEl.innerHTML = nk.stack
-        .map((t) => `<span class="tech-tag">${t}</span>`)
-        .join("");
-    }
-
-    // Tabs
-    const tabs = document.querySelectorAll(".nk-tab");
-    const panels = document.querySelectorAll(".nk-panel");
-    tabs.forEach((tab) => {
-      tab.addEventListener("click", () => {
-        const target = tab.dataset.nkTab;
-        tabs.forEach((t) => {
-          const active = t === tab;
-          t.classList.toggle("is-active", active);
-          t.setAttribute("aria-selected", active ? "true" : "false");
-        });
-        panels.forEach((p) => {
-          p.classList.toggle("is-active", p.dataset.nkPanel === target);
-        });
-      });
-    });
-
-    // Color swatches
-    const thumb = document.getElementById("nk-arch-thumb");
-    const prodName = document.getElementById("nk-product-name");
-    const colorName = document.getElementById("nk-color-name");
-
-    if (swatchesEl) {
-      swatchesEl.innerHTML = nk.simulatorColors
-        .map(
-          (c, i) => `
-          <button
-            type="button"
-            class="nk-swatch ${i === 0 ? "is-selected" : ""}"
-            style="background-color: ${c.hex}"
-            aria-label="انتخاب رنگ ${c.name}"
-            data-color-id="${c.id}"
-          ></button>
-        `
-        )
-        .join("");
-
-      swatchesEl.querySelectorAll(".nk-swatch").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const color = nk.simulatorColors.find((c) => c.id === btn.dataset.colorId);
-          if (!color) return;
-          swatchesEl
-            .querySelectorAll(".nk-swatch")
-            .forEach((b) => b.classList.remove("is-selected"));
-          btn.classList.add("is-selected");
-          if (thumb) thumb.style.backgroundColor = color.hex;
-          if (prodName) prodName.textContent = color.product;
-          if (colorName) colorName.textContent = `رنگ انتخابی: ${color.name}`;
-        });
-      });
-    }
-
-    // Wholesale tiered discount stepper
-    let packCount = 3;
-    const decBtn = document.getElementById("nk-pack-dec");
-    const incBtn = document.getElementById("nk-pack-inc");
-    const packOut = document.getElementById("nk-pack-count");
-    const discountBadge = document.getElementById("nk-discount-badge");
-    const finalTotal = document.getElementById("nk-final-total");
-    const tierEls = document.querySelectorAll("[data-tier-min]");
-
-    const updateSimulator = () => {
-      let discountPct = 0;
-      if (packCount >= 10) discountPct = 10;
-      else if (packCount >= 5) discountPct = 5;
-
-      const gross = packCount * nk.packUnitPriceToman;
-      const net = Math.round(gross * (1 - discountPct / 100));
-
-      if (packOut) packOut.textContent = `${toFaDigits(packCount)} پک (${toFaDigits(packCount * 5)} عدد)`;
-      if (discountBadge) {
-        discountBadge.textContent =
-          discountPct > 0
-            ? `${toFaDigits(discountPct)}٪ تخفیف عمده فعال شد`
-            : "۵ پک = ۵٪ تخفیف | ۱۰ پک = ۱۰٪ تخفیف";
-      }
-      if (finalTotal) finalTotal.textContent = formatToman(net);
-
-      tierEls.forEach((el) => {
-        const min = Number(el.dataset.tierMin);
-        const max = Number(el.dataset.tierMax || 999);
-        el.classList.toggle("is-hit", packCount >= min && packCount <= max);
+      thumbsEl.querySelectorAll(".thumb-btn").forEach((btn, i) => {
+        const active = i === activeIdx;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
       });
     };
 
-    if (decBtn) {
-      decBtn.addEventListener("click", () => {
-        if (packCount > 1) {
-          packCount -= 1;
-          updateSimulator();
-        }
+    thumbsEl.innerHTML = nk.screens
+      .map(
+        (s, i) => `
+        <button type="button" class="thumb-btn ${i === 0 ? "is-active" : ""}" role="tab" aria-selected="${i === 0 ? "true" : "false"}" data-idx="${i}">
+          <img src="${s.src}" alt="${s.label}" width="72" height="50" decoding="async" />
+          <span>${s.label}</span>
+          <div class="thumb-progress" aria-hidden="true"></div>
+        </button>
+      `
+      )
+      .join("");
+
+    thumbsEl.querySelectorAll(".thumb-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        isPaused = true;
+        selectScreen(Number(btn.dataset.idx));
       });
+    });
+
+    if (!reducedMotion) {
+      window.setInterval(() => {
+        if (!isPaused) selectScreen(activeIdx + 1);
+      }, 5500);
     }
-    if (incBtn) {
-      incBtn.addEventListener("click", () => {
-        if (packCount < 25) {
-          packCount += 1;
-          updateSimulator();
-        }
-      });
+
+    if (stageWrap) {
+      stageWrap.addEventListener("mouseenter", () => { isPaused = true; });
+      stageWrap.addEventListener("mouseleave", () => { isPaused = false; });
     }
-    updateSimulator();
+
+    const openNkLightbox = () => openLightbox(nk.screens, activeIdx, nk.title, nk.url);
+    document.getElementById("nk-zoom-btn").addEventListener("click", openNkLightbox);
+    document.getElementById("nk-img-trigger").addEventListener("click", openNkLightbox);
   }
 
-  /* ---------- 3. Bespoke Miniature Browser Previews ---------- */
-  function renderPreviewArt(project) {
-    if (project.id === "nobel-kids") {
-      return `
-        <div class="mini-stage stage-nobel">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong style="color:#7A1E32;font-size:0.9rem;">NOBEL kids · بازار بزرگ تهران</strong>
-            <span style="font-size:0.7rem;background:#7A1E32;color:#FAF6F0;padding:2px 8px;border-radius:999px;">پک ۵ عددی</span>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
-            <div style="background:#fff;border:1px solid rgba(122,30,50,0.16);border-radius:10px;padding:0.55rem;font-size:0.74rem;">
-              <b style="color:#7A1E32;">تخفیف پلکانی ۵٪ و ۱۰٪</b>
-              <div style="color:#6b4b45;">پیش‌فاکتور خودکار + OTP</div>
-            </div>
-            <div style="background:#fff;border:1px solid rgba(122,30,50,0.16);border-radius:10px;padding:0.55rem;font-size:0.74rem;">
-              <b style="color:#7A1E32;">Next.js + PHP 8</b>
-              <div style="color:#6b4b45;">سریع روی هاست اقتصادی</div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
+  /* ---------- 2. Alternating Visual Chapters (4+ Real Projects) ---------- */
+  let activeFilter = "all";
 
-    switch (project.previewType) {
-      case "hockey":
-        return `
-          <div class="mini-stage stage-hockey">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:0.95rem;">پیشرو باش — ببرهای پیست 🐯</strong>
-              <span class="mono" style="font-size:0.68rem;color:#38BDF8;">EST. 2014 · ON ICE</span>
-            </div>
-            <div class="hockey-bento">
-              <div class="hockey-tile"><span>01</span>چرا پیشرو؟</div>
-              <div class="hockey-tile"><span>04</span>تیم‌ها و بازیکنان</div>
-              <div class="hockey-tile"><span>06</span>فهرست رسمی</div>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.72rem;color:#cbd5e1;">
-              <span>اسکیت · اینلاین هاکی · هاکی روی یخ</span>
-              <span style="background:#FF6B2B;color:#0B1220;font-weight:800;padding:2px 8px;border-radius:6px;">مشاوره رایگان ↗</span>
-            </div>
-          </div>
-        `;
-      case "festival":
-        return `
-          <div class="mini-stage stage-festival">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="color:#f3d274;font-size:0.94rem;">جشنواره نمایشنامه‌خوانی هنگام جادویی</strong>
-              <span style="font-size:0.68rem;border:1px solid rgba(212,175,55,0.45);padding:2px 8px;border-radius:999px;">سئوشده در گوگل</span>
-            </div>
-            <div class="festival-cards">
-              <div class="festival-play"><b>دورهٔ دوم</b>چهار صندوق · خون پارس</div>
-              <div class="festival-play"><b>جست‌وجوی آنی</b>عوامل و نمایش‌ها</div>
-              <div class="festival-play"><b>گالری و برگزیدگان</b>آرشیو کامل</div>
-            </div>
-            <div style="font-size:0.72rem;color:#d6d0c0;display:flex;justify-content:space-between;">
-              <span>فهرست · جست‌وجو</span>
-              <span style="color:#f3d274;">جایی که متن، صدا می‌شود</span>
-            </div>
-          </div>
-        `;
-      case "lokanta":
-        return `
-          <div class="mini-stage stage-lokanta">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="color:#1A5E63;font-size:0.95rem;">لوکانتا · طعم اصیل ترکی</strong>
-              <span style="font-size:0.68rem;background:#e6f4ea;color:#166534;padding:2px 8px;border-radius:999px;font-weight:700;">سرویس ۱۶:۳۰ تا ۲۳:۵۹</span>
-            </div>
-            <div class="lokanta-tabs">
-              <span class="active">همه</span>
-              <span>سنتی زنجان</span>
-              <span>بلّه (لقمه)</span>
-              <span>خوراک و کباب</span>
-            </div>
-            <div class="lokanta-items">
-              <div class="lokanta-item"><b style="color:#1A5E63;">جست‌وجوی آنی منو</b><div>+ ۱۴ آیتم با حالت سرو</div></div>
-              <div class="lokanta-item"><b style="color:#C67A4B;">Zero-Build & PWA</b><div>فوق‌سریع + سفارش واتساپ</div></div>
-            </div>
-          </div>
-        `;
-      case "kabab":
-      default:
-        return `
-          <div class="mini-stage stage-kabab">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="color:#E5A93B;font-size:0.94rem;">مزه کباب · کباب ایرانی قزوین</strong>
-              <span style="font-size:0.68rem;color:#d6cec2;">ملاصدرا، اندیشه ۱۳</span>
-            </div>
-            <div class="kabab-banner">
-              <div style="font-weight:800;font-size:0.95rem;color:#F7F2E7;">طعمِ اصیلِ <span style="color:#E5A93B;">کبابِ ایرانی</span></div>
-              <div style="font-size:0.74rem;color:#cbd5e1;margin-top:2px;">«هیچ کبابی مزه کباب نمی‌شود» · سفارش گروهی مجالس</div>
-              <div class="kabab-cta-row">
-                <span class="gold">رزرو میز</span>
-                <span class="ghost">مشاهده منو</span>
-              </div>
-            </div>
-            <div style="font-size:0.7rem;color:#a89f91;display:flex;justify-content:space-between;">
-              <span>مخزن رسمی سازمان DCPC</span>
-              <span class="mono">@mazeh__kabab</span>
-            </div>
-          </div>
-        `;
-    }
-  }
-
-  /* ---------- 4. Works Grid & Category Filter ---------- */
-  let activeCategory = "all";
-
-  function renderWorksGrid() {
-    const grid = document.getElementById("projects-grid");
-    if (!grid) return;
+  function renderChapters() {
+    const stack = document.getElementById("chapters-stack");
+    if (!stack) return;
 
     const list =
-      activeCategory === "all"
+      activeFilter === "all"
         ? data.projects
-        : activeCategory === "ecommerce"
+        : activeFilter === "ecommerce"
           ? [data.flagship]
-          : data.projects.filter((p) => p.category === activeCategory);
+          : data.projects.filter((p) => p.category === activeFilter);
 
-    grid.innerHTML = list
-      .map((p) => {
-        const swatches = [p.palette.bg, p.palette.accent, p.palette.accent2]
+    stack.innerHTML = list
+      .map((p, idx) => {
+        const reversed = idx % 2 === 1 ? "is-reversed" : "";
+        const dots = [p.palette.surface, p.palette.primary, p.palette.accent]
           .map((c) => `<span style="background-color:${c}" title="${c}"></span>`)
           .join("");
-        const stackTags = p.stack
-          .slice(0, 4)
-          .map((s) => `<span class="tech-tag">${s}</span>`)
+        const tags = p.tags.map((t) => `<span class="tag-pill">${t}</span>`).join("");
+        const viewButtons = p.screens
+          .map(
+            (s, sIdx) => `
+            <button type="button" class="view-tab ${sIdx === 0 ? "is-active" : ""}" data-sidx="${sIdx}">
+              ${s.label}
+            </button>
+          `
+          )
           .join("");
 
         return `
-          <article class="project-card" data-aura="${p.palette.aura}" data-project-id="${p.id}">
-            <div class="mini-browser">
-              <div class="mini-browser__top">
-                <div class="win-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-                <div class="mini-browser__url mono">
-                  <span class="live-dot" aria-hidden="true" style="width:6px;height:6px;box-shadow:none;"></span>
-                  <span>${p.domainDisplay}</span>
+          <article class="chapter-card ${reversed}" id="project-${p.id}" data-palette-id="${p.id}">
+            <div class="chapter-media">
+              <div class="browser-stage">
+                <div class="browser-bar">
+                  <div class="win-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                  <a class="browser-url mono" href="${p.url}" target="_blank" rel="noopener noreferrer">
+                    <span class="live-dot" aria-hidden="true"></span>
+                    <span>${p.domainDisplay}</span>
+                  </a>
+                  <button type="button" class="zoom-chip js-zoom-project">بزرگ‌نمایی ⤢</button>
+                </div>
+
+                <div class="shot-viewport">
+                  <img
+                    class="shot-img js-chapter-img"
+                    src="${p.screens[0].src}"
+                    alt="${p.screens[0].alt}"
+                    width="1120"
+                    height="900"
+                    decoding="async"
+                  />
+                  <button type="button" class="shot-zoom-overlay js-zoom-project" aria-label="بزرگ‌نمایی تصویر ${p.title}">
+                    <span>کلیک برای بزرگ‌نمایی ⤢</span>
+                  </button>
+                </div>
+
+                <div class="chapter-view-tabs" role="group" aria-label="انتخاب نمای ${p.title}">
+                  ${viewButtons}
                 </div>
               </div>
-              ${renderPreviewArt(p)}
             </div>
-            <div class="project-card__body">
-              <div class="project-card__meta">
-                <span class="project-cat">${p.categoryLabel} · ${p.hostType}</span>
-                <div class="palette-dots" aria-label="پالت رنگ اختصاصی">${swatches}</div>
+
+            <div class="chapter-info">
+              <div class="chapter-top-meta">
+                <span class="chapter-cat">${p.categoryLabel}</span>
+                <span class="chapter-index">${p.index}</span>
               </div>
-              <h3 class="project-card__title">
-                <span>${p.title}</span>
-                <span class="project-card__index">${p.index}</span>
-              </h3>
-              <p class="project-card__desc">${p.summary}</p>
-              <div class="tech-tags">${stackTags}</div>
-              <div class="project-card__actions">
+              <h3 class="chapter-title">${p.title}</h3>
+              <p class="chapter-oneliner">${p.oneLiner}</p>
+              <div class="palette-dots" aria-label="پالت رنگ واقعی سایت">${dots}</div>
+              <div class="tag-row">${tags}</div>
+              <div style="padding-top:0.35rem;">
                 <a class="btn btn-primary btn-sm" href="${p.url}" target="_blank" rel="noopener noreferrer">
                   مشاهده سایت زنده ↗
                 </a>
-                <button type="button" class="btn btn-outline btn-sm js-open-modal" data-project-id="${p.id}">
-                  جزئیات پروژه
-                </button>
               </div>
             </div>
           </article>
@@ -336,30 +164,51 @@
       })
       .join("");
 
-    grid.querySelectorAll(".project-card").forEach((card) => {
-      card.addEventListener("mouseenter", () => setAura(card.dataset.aura));
-      card.addEventListener("focusin", () => setAura(card.dataset.aura));
-    });
+    // Wire view tabs, lightbox, and hover canvas aura
+    stack.querySelectorAll(".chapter-card").forEach((card) => {
+      const pid = card.dataset.paletteId;
+      const proj = [data.flagship, ...data.projects].find((item) => item.id === pid);
+      if (!proj) return;
 
-    grid.querySelectorAll(".js-open-modal").forEach((btn) => {
-      btn.addEventListener("click", () => openProjectModal(btn.dataset.projectId));
+      let currentScreenIdx = 0;
+      const img = card.querySelector(".js-chapter-img");
+
+      card.querySelectorAll(".view-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          currentScreenIdx = Number(tab.dataset.sidx);
+          const sc = proj.screens[currentScreenIdx];
+          if (!sc) return;
+          img.src = sc.src;
+          img.alt = sc.alt;
+          card.querySelectorAll(".view-tab").forEach((t) =>
+            t.classList.toggle("is-active", t === tab)
+          );
+        });
+      });
+
+      card.querySelectorAll(".js-zoom-project").forEach((btn) => {
+        btn.addEventListener("click", () =>
+          openLightbox(proj.screens, currentScreenIdx, proj.title, proj.url)
+        );
+      });
+
+      card.addEventListener("mouseenter", () => {
+        if (window.DCPCCanvas) {
+          window.DCPCCanvas.setPalette(proj.canvasRGB.primary, proj.canvasRGB.secondary);
+        }
+      });
     });
   }
 
-  function renderFilterBar() {
+  function initFilters() {
     const bar = document.getElementById("filter-bar");
     if (!bar) return;
 
     bar.innerHTML = data.categories
       .map(
-        (cat) => `
-        <button
-          type="button"
-          class="filter-pill ${cat.id === activeCategory ? "is-active" : ""}"
-          data-cat="${cat.id}"
-          aria-pressed="${cat.id === activeCategory ? "true" : "false"}"
-        >
-          ${cat.label}
+        (c) => `
+        <button type="button" class="filter-pill ${c.id === activeFilter ? "is-active" : ""}" data-cat="${c.id}">
+          ${c.label}
         </button>
       `
       )
@@ -367,209 +216,263 @@
 
     bar.querySelectorAll(".filter-pill").forEach((btn) => {
       btn.addEventListener("click", () => {
-        activeCategory = btn.dataset.cat;
-        bar.querySelectorAll(".filter-pill").forEach((b) => {
-          const active = b.dataset.cat === activeCategory;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", active ? "true" : "false");
-        });
-        renderWorksGrid();
+        activeFilter = btn.dataset.cat;
+        bar.querySelectorAll(".filter-pill").forEach((b) =>
+          b.classList.toggle("is-active", b.dataset.cat === activeFilter)
+        );
+        renderChapters();
       });
     });
   }
 
-  /* ---------- 5. Case Study Modal ---------- */
-  const modalBackdrop = document.getElementById("project-modal");
-  let lastFocusedTrigger = null;
+  /* ---------- 3. Lightbox Modal for Real Screenshots ---------- */
+  const lightbox = document.getElementById("lightbox");
+  let lbScreens = [];
+  let lbIndex = 0;
 
-  function openProjectModal(projectId) {
-    const item = [data.flagship, ...data.projects].find((p) => p.id === projectId);
-    if (!item || !modalBackdrop) return;
-
-    lastFocusedTrigger = document.activeElement;
-    document.getElementById("modal-kicker").textContent = `${item.categoryLabel} · ${item.hostType}`;
-    document.getElementById("modal-title").textContent = `${item.title} (${item.englishName})`;
-    document.getElementById("modal-summary").textContent = item.summary;
-    document.getElementById("modal-challenge").textContent =
-      item.challenge || item.businessImpact;
-    document.getElementById("modal-solution").textContent =
-      item.solution || item.businessImpact;
-    document.getElementById("modal-highlights").innerHTML = item.highlights
-      .map((h) => `<li>${h}</li>`)
-      .join("");
-    document.getElementById("modal-stack").innerHTML = item.stack
-      .map((s) => `<span class="tech-tag">${s}</span>`)
-      .join("");
-    const liveLink = document.getElementById("modal-live-link");
-    liveLink.href = item.url;
-    liveLink.textContent = `باز کردن ${item.domainDisplay} ↗`;
-
-    modalBackdrop.classList.add("is-open");
-    modalBackdrop.setAttribute("aria-hidden", "false");
-    document.getElementById("modal-close-btn").focus();
+  function renderLightboxFrame() {
+    const s = lbScreens[lbIndex];
+    if (!s) return;
+    const img = document.getElementById("lightbox-img");
+    img.src = s.src;
+    img.alt = s.alt;
+    const cap = document.getElementById("lightbox-caption");
+    cap.textContent = `${cap.dataset.title} — ${s.label}`;
   }
 
-  function closeProjectModal() {
-    if (!modalBackdrop) return;
-    modalBackdrop.classList.remove("is-open");
-    modalBackdrop.setAttribute("aria-hidden", "true");
-    if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === "function") {
-      lastFocusedTrigger.focus();
-    }
+  function openLightbox(screens, idx, title, url) {
+    if (!lightbox || !screens.length) return;
+    lbScreens = screens;
+    lbIndex = idx || 0;
+    const cap = document.getElementById("lightbox-caption");
+    cap.dataset.title = title;
+    document.getElementById("lightbox-site-link").href = url;
+    renderLightboxFrame();
+    lightbox.classList.add("is-open");
+    lightbox.setAttribute("aria-hidden", "false");
+    document.getElementById("lightbox-close").focus();
   }
 
-  function initModal() {
-    if (!modalBackdrop) return;
-    const closeBtn = document.getElementById("modal-close-btn");
-    if (closeBtn) closeBtn.addEventListener("click", closeProjectModal);
-    const orderLink = document.getElementById("modal-order-link");
-    if (orderLink) orderLink.addEventListener("click", closeProjectModal);
-    modalBackdrop.addEventListener("click", (e) => {
-      if (e.target === modalBackdrop) closeProjectModal();
+  function closeLightbox() {
+    if (!lightbox) return;
+    lightbox.classList.remove("is-open");
+    lightbox.setAttribute("aria-hidden", "true");
+  }
+
+  function initLightbox() {
+    if (!lightbox) return;
+    document.getElementById("lightbox-close").addEventListener("click", closeLightbox);
+    document.getElementById("lightbox-prev").addEventListener("click", () => {
+      lbIndex = (lbIndex - 1 + lbScreens.length) % lbScreens.length;
+      renderLightboxFrame();
+    });
+    document.getElementById("lightbox-next").addEventListener("click", () => {
+      lbIndex = (lbIndex + 1) % lbScreens.length;
+      renderLightboxFrame();
+    });
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && modalBackdrop.classList.contains("is-open")) {
-        closeProjectModal();
+      if (!lightbox.classList.contains("is-open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") {
+        lbIndex = (lbIndex + 1) % lbScreens.length;
+        renderLightboxFrame();
+      }
+      if (e.key === "ArrowRight") {
+        lbIndex = (lbIndex - 1 + lbScreens.length) % lbScreens.length;
+        renderLightboxFrame();
       }
     });
-    const flagshipModalBtn = document.getElementById("flagship-modal-btn");
-    if (flagshipModalBtn) {
-      flagshipModalBtn.addEventListener("click", () => openProjectModal("nobel-kids"));
-    }
   }
 
-  /* ---------- 6. Process Steps ---------- */
-  function renderProcess() {
-    const grid = document.getElementById("process-grid");
-    if (!grid) return;
-    grid.innerHTML = data.processSteps
-      .map(
-        (step) => `
-        <article class="process-card">
-          <div class="process-num">${step.num}</div>
-          <h3>${step.title}</h3>
-          <p>${step.desc}</p>
-        </article>
-      `
-      )
-      .join("");
-  }
+  /* ---------- 4. Playful Before/After Slider (#vibe-check) ---------- */
+  function initVibeSlider() {
+    const stage = document.getElementById("compare-stage");
+    const range = document.getElementById("compare-range");
+    const dmBtn = document.getElementById("vibe-btn-dm");
+    const siteBtn = document.getElementById("vibe-btn-site");
+    const countEl = document.getElementById("dm-count");
+    if (!stage || !range) return;
 
-  /* ---------- 7. Free Prototype Brief Builder ---------- */
-  function initBriefBuilder() {
-    const typesEl = document.getElementById("builder-types");
-    const featuresEl = document.getElementById("builder-features");
-    const handleInput = document.getElementById("builder-handle");
-    const previewBox = document.getElementById("brief-preview-text");
-    const copyBtn = document.getElementById("brief-copy-btn");
-    const copyFeedback = document.getElementById("copy-feedback");
-    const emailBtn = document.getElementById("brief-email-btn");
+    const toFa = (n) => String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
 
-    if (!typesEl || !featuresEl || !previewBox) return;
-
-    let selectedType = data.builderOptions.businessTypes[0].label;
-    const selectedFeatures = new Set([
-      "سفارش آنلاین و سبد خرید",
-      "پنل مدیریت ساده"
-    ]);
-
-    const updateBrief = () => {
-      const handleVal = handleInput ? handleInput.value.trim() : "";
-      const featList =
-        selectedFeatures.size > 0
-          ? Array.from(selectedFeatures).join("، ")
-          : "طراحی اختصاصی متناسب با برند";
-      const pageLine = handleVal
-        ? `\nآدرس پیج / برند من: ${handleVal}`
-        : "";
-      const msg =
-        `سلام تیم DCPC؛ نمونه‌کارهاتون (مخصوصاً نوبل کیدز) رو دیدم.\n` +
-        `برای کسب‌وکارم در حوزه «${selectedType}» درخواست یک نمونه‌کار اولیه رایگان دارم.\n` +
-        `امکانات مورد نظر: ${featList}.${pageLine}`;
-
-      previewBox.value = msg;
-      if (emailBtn) {
-        emailBtn.href = `mailto:${data.brand.email}?subject=${encodeURIComponent(
-          "درخواست نمونه‌کار اولیه رایگان - DCPC"
-        )}&body=${encodeURIComponent(msg)}`;
+    const applySplit = (val) => {
+      const clamped = Math.max(8, Math.min(92, Number(val)));
+      stage.style.setProperty("--split", `${clamped}%`);
+      range.value = String(clamped);
+      if (dmBtn && siteBtn) {
+        dmBtn.classList.toggle("is-active", clamped >= 55);
+        siteBtn.classList.toggle("is-active", clamped < 55);
       }
     };
 
-    typesEl.innerHTML = data.builderOptions.businessTypes
-      .map(
-        (t, idx) => `
-        <button type="button" class="chip-btn ${idx === 0 ? "is-active" : ""}" data-type="${t.label}">
-          ${t.label}
-        </button>
-      `
-      )
-      .join("");
+    range.addEventListener("input", () => applySplit(range.value));
 
-    typesEl.querySelectorAll(".chip-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectedType = btn.dataset.type;
-        typesEl.querySelectorAll(".chip-btn").forEach((b) =>
-          b.classList.toggle("is-active", b === btn)
-        );
-        updateBrief();
-      });
-    });
+    if (dmBtn) dmBtn.addEventListener("click", () => applySplit(86));
+    if (siteBtn) siteBtn.addEventListener("click", () => applySplit(14));
 
-    featuresEl.innerHTML = data.builderOptions.features
-      .map(
-        (f) => `
-        <button type="button" class="chip-btn ${selectedFeatures.has(f) ? "is-active" : ""}" data-feat="${f}">
-          ${f}
-        </button>
-      `
-      )
-      .join("");
-
-    featuresEl.querySelectorAll(".chip-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const feat = btn.dataset.feat;
-        if (selectedFeatures.has(feat)) {
-          selectedFeatures.delete(feat);
-          btn.classList.remove("is-active");
-        } else {
-          selectedFeatures.add(feat);
-          btn.classList.add("is-active");
-        }
-        updateBrief();
-      });
-    });
-
-    if (handleInput) {
-      handleInput.addEventListener("input", updateBrief);
+    if (countEl && !reducedMotion) {
+      let count = 482;
+      window.setInterval(() => {
+        count += 1;
+        countEl.textContent = toFa(count);
+      }, 2400);
     }
-
-    if (copyBtn) {
-      copyBtn.addEventListener("click", async () => {
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(previewBox.value);
-          } else {
-            previewBox.select();
-            document.execCommand("copy");
-          }
-          if (copyFeedback) {
-            copyFeedback.textContent = "متن درخواست کپی شد! حالا می‌تونید مستقیماً در تلگرام بفرستید.";
-          }
-        } catch {
-          previewBox.select();
-          document.execCommand("copy");
-          if (copyFeedback) {
-            copyFeedback.textContent = "متن انتخاب و کپی شد.";
-          }
-        }
-      });
-    }
-
-    updateBrief();
   }
 
-  /* ---------- 8. Header Drawer, Scroll Progress & Cursor Glow ---------- */
-  function initChrome() {
+  /* ---------- 5. Minimal CTA & Cheeky Easter Egg ---------- */
+  function initCTAAndEasterEgg() {
+    const typesEl = document.getElementById("cta-types");
+    const tgBtn = document.getElementById("cta-telegram-btn");
+    const emailBtn = document.getElementById("cta-email-btn");
+    const statusEl = document.getElementById("cta-status");
+    let selectedBiz = data.businessTypes[0];
+
+    if (typesEl) {
+      typesEl.innerHTML = data.businessTypes
+        .map(
+          (t, i) => `
+          <button type="button" class="chip-btn ${i === 0 ? "is-active" : ""}" data-biz="${t}">${t}</button>
+        `
+        )
+        .join("");
+
+      typesEl.querySelectorAll(".chip-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedBiz = btn.dataset.biz;
+          typesEl.querySelectorAll(".chip-btn").forEach((b) =>
+            b.classList.toggle("is-active", b === btn)
+          );
+          updateEmailHref();
+        });
+      });
+    }
+
+    const buildMsg = () =>
+      `سلام تیم DCPC! نمونه‌کارهاتون رو دیدم و برای کسب‌وکارم (${selectedBiz}) درخواست ساخت نمونه‌کار اولیه رایگان دارم.`;
+
+    const updateEmailHref = () => {
+      if (emailBtn) {
+        emailBtn.href = `mailto:${data.brand.email}?subject=${encodeURIComponent(
+          `درخواست نمونه‌کار اولیه رایگان (${selectedBiz})`
+        )}&body=${encodeURIComponent(buildMsg())}`;
+      }
+    };
+    updateEmailHref();
+
+    if (tgBtn) {
+      tgBtn.addEventListener("click", () => {
+        const msg = buildMsg();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).catch(() => {});
+        }
+        if (statusEl) {
+          statusEl.textContent = "پیام آماده کپی شد — مستقیم در تلگرام Paste کنید ✓";
+        }
+      });
+    }
+
+    // Cheeky Easter Egg Button
+    const eggBtn = document.getElementById("dont-press-btn");
+    const eggToast = document.getElementById("egg-toast");
+    let eggClicks = 0;
+
+    if (eggBtn && eggToast) {
+      eggBtn.addEventListener("click", () => {
+        const rect = eggBtn.getBoundingClientRect();
+        if (window.DCPCCanvas) {
+          window.DCPCCanvas.burstConfetti(rect.left + rect.width * 0.5, rect.top);
+        }
+        eggBtn.classList.remove("is-wobble");
+        void eggBtn.offsetWidth;
+        eggBtn.classList.add("is-wobble");
+
+        eggToast.textContent = data.easterEggMessages[eggClicks % data.easterEggMessages.length];
+        eggClicks += 1;
+      });
+    }
+  }
+
+  /* ---------- 6. Scroll Choreography, Progress, Journey Dots & Drawer ---------- */
+  function initScrollAndChrome() {
+    const progressBar = document.getElementById("scroll-progress-bar");
+    const heroFan = document.getElementById("hero-fan");
+    const flagshipStage = document.getElementById("flagship-stage");
+    const dots = document.querySelectorAll(".journey-dot");
+
+    const onScroll = () => {
+      const y = window.scrollY || 0;
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? Math.min(100, Math.max(0, (y / max) * 100)) : 0;
+      if (progressBar) progressBar.style.width = `${pct}%`;
+
+      if (!reducedMotion) {
+        if (heroFan) {
+          const spread = Math.min(1, Math.max(0, y / 420));
+          heroFan.style.setProperty("--fan-spread", spread.toFixed(3));
+        }
+
+        if (flagshipStage) {
+          const rect = flagshipStage.getBoundingClientRect();
+          const vh = window.innerHeight || 800;
+          const distFromCenter = Math.abs(rect.top + rect.height * 0.5 - vh * 0.5) / vh;
+          const norm = Math.min(1, Math.max(0, distFromCenter));
+          flagshipStage.style.setProperty("--stage-tilt", `${(norm * 6).toFixed(2)}deg`);
+          flagshipStage.style.setProperty("--stage-scale", `${(1 - norm * 0.04).toFixed(3)}`);
+        }
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    // Update Living Canvas Palette + Journey Dots based on visible section/project
+    if ("IntersectionObserver" in window) {
+      const paletteObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+
+            // Update Journey Dots
+            if (el.id) {
+              dots.forEach((d) =>
+                d.classList.toggle("is-active", d.dataset.target === el.id)
+              );
+            }
+
+            // Update Living Canvas Colors
+            if (window.DCPCCanvas) {
+              const pid = el.dataset.paletteId;
+              const pkey = el.dataset.paletteKey;
+              if (pid) {
+                const proj = [data.flagship, ...data.projects].find((p) => p.id === pid);
+                if (proj) {
+                  window.DCPCCanvas.setPalette(proj.canvasRGB.primary, proj.canvasRGB.secondary);
+                }
+              } else if (pkey === "flagship") {
+                window.DCPCCanvas.setPalette(
+                  data.flagship.canvasRGB.primary,
+                  data.flagship.canvasRGB.secondary
+                );
+              } else if (pkey === "vibe") {
+                window.DCPCCanvas.setPalette([34, 197, 94], [229, 169, 59]);
+              }
+            }
+          });
+        },
+        { threshold: 0.35 }
+      );
+
+      document.querySelectorAll("[data-palette-key], [data-palette-id]").forEach((el) => {
+        paletteObs.observe(el);
+      });
+    }
+
+    // Mobile drawer
     const toggle = document.getElementById("menu-toggle");
     const drawer = document.getElementById("mobile-drawer");
     if (toggle && drawer) {
@@ -584,39 +487,15 @@
         });
       });
     }
-
-    const progressBar = document.getElementById("scroll-progress-bar");
-    if (progressBar) {
-      const onScroll = () => {
-        const doc = document.documentElement;
-        const max = doc.scrollHeight - window.innerHeight;
-        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
-        progressBar.style.width = `${pct}%`;
-      };
-      window.addEventListener("scroll", onScroll, { passive: true });
-      onScroll();
-    }
-
-    const glow = document.getElementById("cursor-glow");
-    if (glow && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      window.addEventListener(
-        "mousemove",
-        (e) => {
-          glow.style.transform = `translate3d(${e.clientX - 170}px, ${e.clientY - 170}px, 0)`;
-        },
-        { passive: true }
-      );
-    }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    renderHeroDirectory();
-    initNobelKidsShowcase();
-    renderFilterBar();
-    renderWorksGrid();
-    initModal();
-    renderProcess();
-    initBriefBuilder();
-    initChrome();
+    initFlagshipStage();
+    initFilters();
+    renderChapters();
+    initLightbox();
+    initVibeSlider();
+    initCTAAndEasterEgg();
+    initScrollAndChrome();
   });
 })();

@@ -20,14 +20,14 @@
 
 ---
 
-## انتشار مستقیم روی GitHub Pages سازمان `dcpc-web`
-۱. در سازمان [`dcpc-web`](https://github.com/dcpc-web) یک مخزن خالی با نام دقیق **`dcpc-web.github.io`** (Public) بسازید.
-۲. در ریشه همین پوشه دستورات زیر را اجرا کنید:
+## انتشار روی GitHub Pages سازمان `dcpc-web`
+۱. مخزن رسمی: [`dcpc-web/dev-portfolio`](https://github.com/dcpc-web/dev-portfolio)
+۲. دستورات انتشار:
 
 ```bash
-git remote add origin https://github.com/dcpc-web/dcpc-web.github.io.git
+git remote add origin https://github.com/dcpc-web/dev-portfolio.git
 git push -u origin main
 ```
 
-۳. پس از چند ثانیه سایت روی آدرس زیر منتشر می‌شود:
-`https://dcpc-web.github.io/`
+۳. در مخزن به **Settings → Pages** بروید و **Deploy from a branch** روی شاخه `main` و مسیر `/(root)` را انتخاب کنید. پس از چند ثانیه سایت روی آدرس زیر منتشر می‌شود:
+`https://dcpc-web.github.io/dev-portfolio/`

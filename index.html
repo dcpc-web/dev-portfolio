@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DCPC | استودیو مهندسی و طراحی وب اختصاصی — منتخب آثار زنده</title>
+  <meta
+    name="description"
+    content="گروه برنامه‌نویسی و طراحی وب DCPC — طراحی فروشگاه‌های اینترنتی اختصاصی، پلتفرم‌های سازمانی و منوهای دیجیتال سریع. مشاهده نمونه‌کار شاخص نوبل کیدز و ۴ پروژه زنده دیگر."
+  />
+  <meta property="og:title" content="DCPC | استودیو مهندسی و طراحی وب اختصاصی" />
+  <meta
+    property="og:description"
+    content="منتخب وب‌سایت‌های زنده طراحی‌شده توسط گروه DCPC با تمرکز بر فروشگاه اینترنتی نوبل کیدز و امکان دریافت نمونه‌کار اولیه رایگان."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fa_IR" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="ambient-grid" aria-hidden="true"></div>
+  <div class="ambient-aura" aria-hidden="true"></div>
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+
+  <div class="scroll-progress" aria-hidden="true">
+    <div class="scroll-progress__bar" id="scroll-progress-bar"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-mark" href="#top" aria-label="بازگشت به بالای صفحه DCPC">
+        <img class="brand-mark__icon" src="./assets/favicon.svg" alt="لوگوی DCPC" width="40" height="40" />
+        <div class="brand-mark__text">
+          <span class="brand-mark__name">DCPC</span>
+          <span class="brand-mark__sub">گروه مهندسی و طراحی وب</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="ناوبری اصلی">
+        <a href="#flagship">نوبل کیدز (پروژه شاخص)</a>
+        <a href="#works">منتخب آثار زنده</a>
+        <a href="#process">روند ساخت</a>
+        <a href="#contact">نمونه‌کار اولیه رایگان</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-primary btn-sm header-cta-desktop" href="#contact">
+          درخواست نمونه‌کار رایگان
+        </a>
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menu-toggle"
+          aria-label="باز کردن منو"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          ☰
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer">
+      <a href="#flagship">نوبل کیدز (پروژه شاخص)</a>
+      <a href="#works">منتخب آثار زنده</a>
+      <a href="#process">روند ساخت</a>
+      <a href="#contact">درخواست نمونه‌کار اولیه رایگان</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-eyebrow">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>گروه برنامه‌نویسی و طراحی وب DCPC · ویترین منتخب پروژه‌های زنده</span>
+        </div>
+
+        <div class="hero-grid">
+          <div>
+            <h1 class="hero-title">
+              هر برند، یک <span>هویت دیجیتال اختصاصی</span>؛ نه قالب‌های تکراری
+            </h1>
+            <p class="hero-lead">
+              ما در گروه <strong>DCPC</strong> وب‌سایت‌ها و فروشگاه‌های اینترنتی را دقیقاً از صفر متناسب با مدل فروش، رنگ برند و نیاز مشتریان شما طراحی و کدنویسی می‌کنیم. این صفحه شامل <strong>۵ نمونه منتخب و فعال آنلاین</strong> از پروژه‌های اخیر ماست.
+            </p>
+            <div class="hero-ctas">
+              <a class="btn btn-burgundy" href="#flagship">
+                بررسی پروژه شاخص نوبل کیدز ↓
+              </a>
+              <a class="btn btn-outline" href="#contact">
+                ساخت نمونه‌کار اولیه رایگان
+              </a>
+            </div>
+            <div class="hero-note">
+              <span>✓</span>
+              <span>امکان آماده‌سازی پیش‌نمایش اولیه اختصاصی برای کسب‌وکار شما پیش از قرارداد</span>
+            </div>
+          </div>
+
+          <aside class="hero-directory" aria-label="دسترسی مستقیم به ۵ سایت زنده">
+            <div class="hero-directory__head">
+              <strong>لینک مستقیم منتخب پروژه‌های زنده</strong>
+              <span class="hero-directory__badge">۵ سایت فعال</span>
+            </div>
+            <div class="live-pills" id="hero-live-pills"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flagship Case Study: Nobel Kids -->
+    <section class="section" id="flagship">
+      <div class="container">
+        <div class="flagship-shell">
+          <div class="flagship-grid">
+            <div>
+              <div class="flagship-badge">★ پروژه شاخص فروشگاهی · بومی و آماده فروش</div>
+              <h2 class="flagship-title">
+                <span>نوبل کیدز</span>
+                <small>NOBEL Kids</small>
+              </h2>
+              <p class="flagship-summary">
+                فروشگاه عمده و تخصصی پوشاک بچه‌گانه در بازار بزرگ تهران (<span class="mono">mynobelkids.ir</span>)؛ طراحی‌شده با هویت گرم کرم و زرشکی، سفارش پک‌های ۵ عددی، تخفیف پلکانی خودکار، پیش‌فاکتور، ورود پیامکی OTP و پنل ادمین کامل.
+              </p>
+
+              <ul class="flagship-highlights" id="nk-highlights"></ul>
+
+              <div class="flagship-why">
+                <strong>مزیت فنی برای صاحب کسب‌وکار:</strong> به‌جای سرورهای پرهزینه، رابط کاربری مدرن Next.js به یک بک‌اند سبک PHP 8 و MySQL متصل شده تا روی هاست اقتصادی DirectAdmin هم سرعتی در حد اپلیکیشن بدهد.
+              </div>
+
+              <div class="tech-tags" id="nk-stack"></div>
+
+              <div class="flagship-actions">
+                <a
+                  class="btn btn-burgundy"
+                  href="https://mynobelkids.ir/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  مشاهده سایت زنده mynobelkids.ir ↗
+                </a>
+                <button type="button" class="btn btn-outline" id="flagship-modal-btn">
+                  مشخصات فنی کامل
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Authentic Nobel Kids Browser Preview -->
+            <div class="nk-browser" aria-label="پیش‌نمایش تعاملی فروشگاه نوبل کیدز">
+              <div class="nk-browser__bar">
+                <div class="win-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div class="nk-browser__url mono">
+                  <span class="live-dot" aria-hidden="true" style="width:7px;height:7px;box-shadow:none;"></span>
+                  <span>https://mynobelkids.ir</span>
+                </div>
+                <span style="font-size:0.74rem;font-weight:700;color:#7A1E32;">فروش عمده</span>
+              </div>
+
+              <div class="nk-tabs" role="tablist" aria-label="بخش‌های قابل تست نوبل کیدز">
+                <button type="button" class="nk-tab is-active" role="tab" aria-selected="true" data-nk-tab="store">
+                  نمای فروشگاه و رنگ‌بندی
+                </button>
+                <button type="button" class="nk-tab" role="tab" aria-selected="false" data-nk-tab="calc">
+                  محاسبه‌گر تخفیف پلکانی
+                </button>
+                <button type="button" class="nk-tab" role="tab" aria-selected="false" data-nk-tab="admin">
+                  پنل مدیریت و OTP
+                </button>
+              </div>
+
+              <div class="nk-body">
+                <!-- Tab 1: Storefront -->
+                <div class="nk-panel is-active" data-nk-panel="store">
+                  <div class="nk-store-header">
+                    <div class="nk-logo-pill">
+                      <span>🐢</span>
+                      <span>NOBEL Kids · بازار بزرگ تهران</span>
+                    </div>
+                    <span class="nk-enamad">✓ دارای اینماد</span>
+                  </div>
+
+                  <div class="nk-product-card">
+                    <div class="nk-arch-thumb" id="nk-arch-thumb">
+                      <strong style="font-size:0.95rem;">پک ۵ عددی</strong>
+                      <span>سایزبندی کامل</span>
+                    </div>
+                    <div>
+                      <h3 class="nk-product-title" id="nk-product-name">ست دورس بهاره فیری — پک ۵ عددی</h3>
+                      <div class="nk-product-meta">تضمین دوخت و چاپ · ارسال سریع به سراسر کشور</div>
+                      <div class="nk-swatch-row">
+                        <div id="nk-swatches" style="display:flex;gap:0.45rem;"></div>
+                        <span class="nk-color-label" id="nk-color-name">رنگ انتخابی: زرشکی اصیل</span>
+                      </div>
+                      <div class="nk-price-strip">
+                        <span>قیمت هر پک عمده: <strong>۱,۴۵۰,۰۰۰ تومان</strong></span>
+                        <span style="color:#7A1E32;font-weight:700;">پیش‌فاکتور آنی ✓</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="font-size:0.8rem;color:#5c403a;display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+                    <span>• چیدمان قوس‌دار اختصاصی پوشاک کودک</span>
+                    <span>• سبد خرید بهینه برای موبایل</span>
+                  </div>
+                </div>
+
+                <!-- Tab 2: Wholesale Tiered Calculator -->
+                <div class="nk-panel" data-nk-panel="calc">
+                  <div class="nk-calc-box">
+                    <div class="nk-stepper-row">
+                      <div>
+                        <strong style="display:block;font-size:0.92rem;">شبیه‌ساز تخفیف پلکانی خرید عمده</strong>
+                        <span style="font-size:0.78rem;color:#6b4b45;">تعداد پک ۵ عددی را تغییر دهید:</span>
+                      </div>
+                      <div class="nk-stepper">
+                        <button type="button" id="nk-pack-dec" aria-label="کاهش تعداد پک">−</button>
+                        <output id="nk-pack-count">۳ پک (۱۵ عدد)</output>
+                        <button type="button" id="nk-pack-inc" aria-label="افزایش تعداد پک">+</button>
+                      </div>
+                    </div>
+
+                    <div class="nk-tier-bars">
+                      <div class="nk-tier is-hit" data-tier-min="1" data-tier-max="4">
+                        ۱ تا ۴ پک<br />قیمت پایه عمده
+                      </div>
+                      <div class="nk-tier" data-tier-min="5" data-tier-max="9">
+                        ۵ تا ۹ پک<br /><strong>۵٪ تخفیف پله اول</strong>
+                      </div>
+                      <div class="nk-tier" data-tier-min="10" data-tier-max="999">
+                        ۱۰+ پک<br /><strong>۱۰٪ تخفیف ویژه</strong>
+                      </div>
+                    </div>
+
+                    <div class="nk-invoice-summary">
+                      <div>
+                        <div style="font-size:0.76rem;color:#7A1E32;font-weight:700;" id="nk-discount-badge">
+                          ۵ پک = ۵٪ تخفیف | ۱۰ پک = ۱۰٪ تخفیف
+                        </div>
+                        <div style="font-size:0.78rem;color:#6b4b45;">مبلغ نهایی پیش‌فاکتور آنلاین</div>
+                      </div>
+                      <strong style="font-size:1.05rem;color:#3B1E1A;" id="nk-final-total">۴,۳۵۰,۰۰۰ تومان</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tab 3: Admin & OTP -->
+                <div class="nk-panel" data-nk-panel="admin">
+                  <div class="nk-admin-grid">
+                    <div class="nk-admin-tile">
+                      <strong>ورود سریع با OTP پیامکی</strong>
+                      <span>مشتری عمده بدون نیاز به حفظ رمز عبور و در چند ثانیه وارد حساب می‌شود.</span>
+                    </div>
+                    <div class="nk-admin-tile">
+                      <strong>صدور پیش‌فاکتور رسمی</strong>
+                      <span>ثبت سفارش عمده همراه با محاسبه تخفیف پلکانی و خروجی آماده پیگیری.</span>
+                    </div>
+                    <div class="nk-admin-tile">
+                      <strong>پنل مدیریت اختصاصی</strong>
+                      <span>مدیریت محصولات، رنگ‌بندی، موجودی پک‌ها و وضعیت سفارش‌ها با رابط ساده.</span>
+                    </div>
+                    <div class="nk-admin-tile">
+                      <strong>میزبانی اقتصادی DirectAdmin</strong>
+                      <span>اجرا روی هاست معمولی ایران بدون نیاز به سرور مجازی گران یا Docker.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Selected Live Works -->
+    <section class="section" id="works">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">SELECTED LIVE WORKS</span>
+            <h2 class="section-title">منتخب آثار زنده دیگر در حوزه‌های مختلف</h2>
+            <p class="section-desc">
+              علاوه بر پروژه‌های خصوصی و فروشگاهی، این مجموعه بخشی از سایت‌های آنلاین ماست. با کلیک روی هر کارت یا هاور، پالت اختصاصی آن برند را ببینید و مستقیم وارد سایت زنده شوید.
+            </p>
+          </div>
+        </div>
+
+        <div class="filter-bar" id="filter-bar" role="group" aria-label="فیلتر دسته‌بندی نمونه‌کارها"></div>
+        <div class="projects-grid" id="projects-grid"></div>
+      </div>
+    </section>
+
+    <!-- Process -->
+    <section class="section" id="process">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">HOW WE WORK</span>
+            <h2 class="section-title">چطور سایت کسب‌وکار شما را می‌سازیم؟</h2>
+            <p class="section-desc">
+              مسیر ما برای این طراحی شده که قبل از پرداخت هزینه مطمئن شوید نتیجه دقیقاً همان چیزی است که به فروش و برند شما می‌آید.
+            </p>
+          </div>
+        </div>
+
+        <div class="process-grid" id="process-grid"></div>
+      </div>
+    </section>
+
+    <!-- Interactive Free Prototype Brief Builder & Contact -->
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="contact-shell">
+          <div class="section-head" style="margin-bottom:1.5rem;">
+            <div>
+              <span class="section-kicker">FREE FIRST PROTOTYPE</span>
+              <h2 class="section-title">دریافت نمونه‌کار اولیه رایگان برای کسب‌وکار شما</h2>
+              <p class="section-desc">
+                اگر آنلاین‌شاپ، رستوران، آکادمی یا کسب‌وکار خدماتی دارید، نوع کار و امکانات مورد نظرتان را انتخاب کنید تا پیام آماده را با یک کلیک کپی و در تلگرام برای ما بفرستید.
+              </p>
+            </div>
+          </div>
+
+          <div class="contact-grid">
+            <div>
+              <div class="builder-group">
+                <span class="builder-label">۱. حوزه کسب‌وکار شما چیست؟</span>
+                <div class="chip-group" id="builder-types"></div>
+              </div>
+
+              <div class="builder-group">
+                <span class="builder-label">۲. چه امکاناتی برایتان مهم‌تر است؟</span>
+                <div class="chip-group" id="builder-features"></div>
+              </div>
+
+              <div class="builder-group" style="margin-bottom:0;">
+                <label class="builder-label" for="builder-handle">
+                  ۳. آیدی پیج اینستاگرام یا نام برند (اختیاری)
+                </label>
+                <input
+                  id="builder-handle"
+                  class="builder-input ltr"
+                  type="text"
+                  placeholder="@your_shop_page"
+                />
+              </div>
+            </div>
+
+            <div class="brief-preview-card">
+              <span class="builder-label">پیش‌نویس آماده برای ارسال به تیم DCPC:</span>
+              <textarea
+                id="brief-preview-text"
+                class="brief-preview-text"
+                aria-label="متن پیش‌نویس درخواست"
+              ></textarea>
+
+              <div class="brief-actions">
+                <button type="button" class="btn btn-primary" id="brief-copy-btn">
+                  کپی متن درخواست
+                </button>
+                <a
+                  class="btn btn-burgundy"
+                  href="https://t.me/parsaahady9"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  ارسال در تلگرام (@parsaahady9) ↗
+                </a>
+                <a class="btn btn-outline" id="brief-email-btn" href="mailto:parsaahady5@gmail.com">
+                  ارسال ایمیل ↗
+                </a>
+              </div>
+              <div class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>گروه مهندسی و طراحی وب DCPC</strong> — منتخب آثار طراحی و توسعه وب اختصاصی
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/dcpc-web" target="_blank" rel="noopener noreferrer">گیت‌هاب DCPC</a>
+        <a href="https://t.me/parsaahady9" target="_blank" rel="noopener noreferrer">تلگرام</a>
+        <a href="mailto:parsaahady5@gmail.com" class="mono">parsaahady5@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Case Study Modal -->
+  <div
+    class="modal-backdrop"
+    id="project-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    aria-hidden="true"
+  >
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div class="section-kicker" id="modal-kicker"></div>
+          <h3 style="margin:0;font-size:1.35rem;font-weight:800;" id="modal-title"></h3>
+        </div>
+        <button type="button" class="modal-close" id="modal-close-btn" aria-label="بستن جزئیات">
+          ✕
+        </button>
+      </div>
+
+      <p style="margin:0 0 1rem;color:var(--text-muted);font-size:0.95rem;" id="modal-summary"></p>
+
+      <div class="modal-block">
+        <h4>چالش و هدف پروژه</h4>
+        <p id="modal-challenge"></p>
+      </div>
+
+      <div class="modal-block">
+        <h4>راه‌حل پیاده‌سازی‌شده توسط DCPC</h4>
+        <p id="modal-solution"></p>
+      </div>
+
+      <div class="modal-block">
+        <h4>ویژگی‌های کلیدی</h4>
+        <ul id="modal-highlights"></ul>
+      </div>
+
+      <div class="tech-tags" id="modal-stack"></div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+        <a
+          class="btn btn-primary"
+          id="modal-live-link"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          مشاهده سایت زنده ↗
+        </a>
+        <a class="btn btn-outline" id="modal-order-link" href="#contact">
+          سفارش نمونه مشابه
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/projects-data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

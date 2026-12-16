@@ -723,6 +723,7 @@ button {
 .shot-zoom-overlay {
   position: absolute;
   inset: 0;
+  z-index: 3;
   border: none;
   background: transparent;
   display: flex;
@@ -731,6 +732,35 @@ button {
   padding: 1rem;
   opacity: 0;
   transition: opacity 0.22s ease;
+}
+
+.chapter-card .shot-viewport {
+  aspect-ratio: 1280 / 813;
+  position: relative;
+  overflow: hidden;
+}
+
+.chapter-slide-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.025);
+  transition: opacity 0.65s ease, transform 0.85s ease;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.chapter-slide-img.is-active {
+  opacity: 1;
+  transform: scale(1);
+  z-index: 2;
+}
+
+.chapter-card .shot-viewport:hover .chapter-slide-img.is-active {
+  transform: scale(1.015);
 }
 
 .shot-viewport:hover .shot-zoom-overlay,
@@ -957,12 +987,14 @@ button {
 }
 
 .view-tab {
+  position: relative;
+  overflow: hidden;
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-muted);
   font-size: 0.76rem;
   font-weight: 700;
-  padding: 0.28rem 0.75rem;
+  padding: 0.3rem 0.85rem;
   border-radius: 999px;
   transition: all 0.2s ease;
 }
@@ -971,6 +1003,25 @@ button {
   background: var(--text);
   color: #0b0d11;
   border-color: var(--text);
+}
+
+.view-tab-progress {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  height: 2px;
+  width: 0%;
+  background: var(--gold);
+  pointer-events: none;
+}
+
+.view-tab.is-active .view-tab-progress {
+  animation: thumbSweep 4.5s linear 1 forwards;
+}
+
+.chapter-card:hover .view-tab.is-active .view-tab-progress,
+.chapter-card:focus-within .view-tab.is-active .view-tab-progress {
+  animation-play-state: paused;
 }
 
 /* ---------- Section 3: Interactive Before/After Slider ---------- */
@@ -1508,6 +1559,11 @@ button {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .view-tab.is-active .view-tab-progress,
+  .thumb-btn.is-active .thumb-progress {
+    animation: none;
   }
 
   *,

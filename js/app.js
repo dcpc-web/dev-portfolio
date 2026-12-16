@@ -82,10 +82,21 @@
 
   /* ---------- 2. Alternating Visual Chapters (4+ Real Projects) ---------- */
   let activeFilter = "all";
+  let chapterTimers = [];
+
+  function clearChapterTimers() {
+    chapterTimers.forEach((entry) => {
+      if (entry.type === "timeout") window.clearTimeout(entry.id);
+      else window.clearInterval(entry.id);
+    });
+    chapterTimers = [];
+  }
 
   function renderChapters() {
     const stack = document.getElementById("chapters-stack");
     if (!stack) return;
+
+    clearChapterTimers();
 
     const list =
       activeFilter === "all"
@@ -101,11 +112,27 @@
           .map((c) => `<span style="background-color:${c}" title="${c}"></span>`)
           .join("");
         const tags = p.tags.map((t) => `<span class="tag-pill">${t}</span>`).join("");
+        const slideImgs = p.screens
+          .map(
+            (s, sIdx) => `
+            <img
+              class="chapter-slide-img ${sIdx === 0 ? "is-active" : ""}"
+              src="${s.src}"
+              alt="${s.alt}"
+              width="1280"
+              height="813"
+              decoding="async"
+              style="object-position: ${s.pos || "top center"};"
+            />
+          `
+          )
+          .join("");
         const viewButtons = p.screens
           .map(
             (s, sIdx) => `
             <button type="button" class="view-tab ${sIdx === 0 ? "is-active" : ""}" data-sidx="${sIdx}">
               ${s.label}
+              <span class="view-tab-progress" aria-hidden="true"></span>
             </button>
           `
           )
@@ -125,14 +152,7 @@
                 </div>
 
                 <div class="shot-viewport">
-                  <img
-                    class="shot-img js-chapter-img"
-                    src="${p.screens[0].src}"
-                    alt="${p.screens[0].alt}"
-                    width="1120"
-                    height="900"
-                    decoding="async"
-                  />
+                  ${slideImgs}
                   <button type="button" class="shot-zoom-overlay js-zoom-project" aria-label="بزرگ‌نمایی تصویر ${p.title}">
                     <span>کلیک برای بزرگ‌نمایی ⤢</span>
                   </button>
@@ -164,27 +184,59 @@
       })
       .join("");
 
-    // Wire view tabs, lightbox, and hover canvas aura
-    stack.querySelectorAll(".chapter-card").forEach((card) => {
+    // Wire fixed-size auto-slideshow, manual tabs, lightbox, and hover canvas aura
+    stack.querySelectorAll(".chapter-card").forEach((card, cardIdx) => {
       const pid = card.dataset.paletteId;
       const proj = [data.flagship, ...data.projects].find((item) => item.id === pid);
       if (!proj) return;
 
       let currentScreenIdx = 0;
-      const img = card.querySelector(".js-chapter-img");
+      let isCardPaused = false;
+      const slideEls = card.querySelectorAll(".chapter-slide-img");
+      const tabEls = card.querySelectorAll(".view-tab");
 
-      card.querySelectorAll(".view-tab").forEach((tab) => {
+      const setSlide = (nextIdx) => {
+        currentScreenIdx = ((nextIdx % proj.screens.length) + proj.screens.length) % proj.screens.length;
+        slideEls.forEach((im, i) => im.classList.toggle("is-active", i === currentScreenIdx));
+        tabEls.forEach((t, i) => {
+          const isCurrent = i === currentScreenIdx;
+          t.classList.toggle("is-active", isCurrent);
+          if (isCurrent) {
+            const bar = t.querySelector(".view-tab-progress");
+            if (bar) {
+              bar.style.animation = "none";
+              void bar.offsetWidth;
+              bar.style.animation = "";
+            }
+          }
+        });
+      };
+
+      let cardInterval = null;
+      const startAutoCycle = () => {
+        if (reducedMotion || proj.screens.length <= 1) return;
+        if (cardInterval) window.clearInterval(cardInterval);
+        const intervalId = window.setInterval(() => {
+          if (!isCardPaused) setSlide(currentScreenIdx + 1);
+        }, 4500);
+        cardInterval = intervalId;
+        chapterTimers.push({ type: "interval", id: intervalId });
+      };
+
+      tabEls.forEach((tab) => {
         tab.addEventListener("click", () => {
-          currentScreenIdx = Number(tab.dataset.sidx);
-          const sc = proj.screens[currentScreenIdx];
-          if (!sc) return;
-          img.src = sc.src;
-          img.alt = sc.alt;
-          card.querySelectorAll(".view-tab").forEach((t) =>
-            t.classList.toggle("is-active", t === tab)
-          );
+          setSlide(Number(tab.dataset.sidx));
+          startAutoCycle();
         });
       });
+
+      if (!reducedMotion && proj.screens.length > 1) {
+        const delayId = window.setTimeout(() => {
+          if (!isCardPaused) setSlide(currentScreenIdx + 1);
+          startAutoCycle();
+        }, 4500 + cardIdx * 900);
+        chapterTimers.push({ type: "timeout", id: delayId });
+      }
 
       card.querySelectorAll(".js-zoom-project").forEach((btn) => {
         btn.addEventListener("click", () =>
@@ -193,9 +245,15 @@
       });
 
       card.addEventListener("mouseenter", () => {
+        isCardPaused = true;
         if (window.DCPCCanvas) {
           window.DCPCCanvas.setPalette(proj.canvasRGB.primary, proj.canvasRGB.secondary);
         }
+      });
+      card.addEventListener("mouseleave", () => { isCardPaused = false; });
+      card.addEventListener("focusin", () => { isCardPaused = true; });
+      card.addEventListener("focusout", (e) => {
+        if (!card.contains(e.relatedTarget)) isCardPaused = false;
       });
     });
   }

@@ -91,7 +91,8 @@ window.DCPC_DATA = {
         {
           src: "./assets/screenshots/pishro-inner.webp",
           label: "دوره‌های آموزشی",
-          alt: "اسکرین‌شات واقعی پلن‌های آموزشی آکادمی پیشرو هاکی"
+          alt: "اسکرین‌شات واقعی پلن‌های آموزشی آکادمی پیشرو هاکی",
+          pos: "center 72%"
         }
       ]
     },
